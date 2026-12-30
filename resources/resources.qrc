@@ -1,1 +1,17 @@
-<RCC><qresource prefix="/"><file>style.qss</file></qresource></RCC>
+<RCC><qresource prefix="/">
+<file>style.qss</file>
+<file>automobilis.svg</file>
+<file>dviratis.svg</file>
+<file>elektromobilis.svg</file>
+<file>icons/calendar-days.svg</file>
+<file>icons/car-front.svg</file>
+<file>icons/chart-column-big.svg</file>
+<file>icons/house.svg</file>
+<file>icons/layout-dashboard.svg</file>
+<file>icons/log-in.svg</file>
+<file>icons/log-out.svg</file>
+<file>icons/user-round.svg</file>
+<file>icons/users-round.svg</file>
+<file>motociklas.svg</file>
+<file>icons/LICENSE</file>
+</qresource></RCC>
