@@ -106,3 +106,25 @@ QString NuomosSistema::busena(const QJsonObject& r, const QString& siandien)
     return QString::fromStdString(Rezervacija::busenaPagalData(r["pradzia"].toString().toStdString(),
         r["pabaiga"].toString().toStdString(),siandien.toStdString(),r["busena"].toString()=="atsaukta"));
 }
+
+// Zinute visada siunciama prisijungusio kliento vardu.
+bool NuomosSistema::siustiPagalba(const QString& tekstas)
+{
+    if (!naudotojas() || admin() || tekstas.trimmed().isEmpty() || tekstas.size()>2000)
+        return false;
+    auto ats = db.rpc("siusti_pagalba", {{"p_tekstas", tekstas.trimmed()}}).object();
+    return db.klaida.isEmpty() && ats.contains("id");
+}
+
+QJsonArray NuomosSistema::pranesimai()
+{
+    if (!admin()) return {};
+    return db.sarasas("/rest/v1/pagalba?select=*&order=id.desc");
+}
+
+bool NuomosSistema::sustabdyti(qint64 nr, bool stabdyti)
+{
+    if (!admin()) return false;
+    auto ats = db.rpc("stabdyti_nuoma", {{"p_id",QString::number(nr)},{"p_stabdyti",stabdyti}}).object();
+    return db.klaida.isEmpty() && ats["sustabdyta"].isBool() && ats["sustabdyta"].toBool()==stabdyti;
+}

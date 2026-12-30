@@ -26,10 +26,11 @@ QString vardas(QJsonObject t)
 }
 QStringList tipai = {"automobilis", "elektromobilis", "motociklas", "dviratis"};
 QStringList rusys = {"Automobilis", "Elektromobilis", "Motociklas", "Dviratis"};
-QStringList busenos = {"Visos", "Vykdoma", "Būsima", "Baigta", "Atšaukta"};
+QStringList busenos = {"Visos", "Vykdoma", "Būsima", "Baigta", "Atšaukta", "Sustabdyta"};
 QString statusas(QJsonObject r)
 {
     auto s = NuomosSistema::busena(r, iso(siandien()));
+    if ((s == "Vykdoma" || s == "Busima") && r["sustabdyta"].toBool()) return "Sustabdyta";
     return s == "Busima" ? "Būsima" : s == "Atsaukta" ? "Atšaukta" : s;
 }
 QLabel *tekstas(QBoxLayout *l, QString s, QString stilius = "")
@@ -203,6 +204,7 @@ void PagrindinisLangas::meniu()
         punktas(Parkas, "Transportas", "car-front");
         punktas(Klientai, "Klientai", "users-round");
         punktas(Ataskaitos, "Ataskaitos", "chart-column-big");
+        punktas(Pranesimai, "Pranešimai", "laiskas");
     }
     else
     {
@@ -213,6 +215,7 @@ void PagrindinisLangas::meniu()
         {
             punktas(Mano, "Mano rezervacijos", "calendar-days");
             punktas(Profilis, "Profilis", "user-round");
+            punktas(Pagalba, "Pagalba", "laiskas");
         }
     }
     l->addStretch();
@@ -281,6 +284,8 @@ void PagrindinisLangas::eiti(Puslapis p, bool vidinis)
         klientui();
     else if (p <= Patvirtinta)
         nuomoti();
+    else if (p == Pagalba || p == Pranesimai)
+        laiskai();
     else if (p == Mano || p == Profilis)
         istorija();
     else
@@ -317,3 +322,4 @@ void PagrindinisLangas::eiti(Puslapis p, bool vidinis)
 #include "Prisijungimas.inc"
 #include "Istorija.inc"
 #include "Valdymas.inc"
+#include "Pagalba.inc"

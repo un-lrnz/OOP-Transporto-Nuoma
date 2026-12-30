@@ -1,6 +1,8 @@
 // Sis testas vietoj tikros duomenu bazes naudoja vietinius atsakymus.
 #include "PagrindinisLangas.hpp"
 #include <QFile>
+#include <QPlainTextEdit>
+static QJsonArray laiskai;
 #include <QThread>
 #include <cstdio>
 static QJsonArray parkas, irasai;
@@ -28,6 +30,7 @@ QJsonDocument DuomenuBaze::uzklausa(const QString &p, const QJsonDocument &)
 }
 QJsonArray DuomenuBaze::sarasas(const QString &p)
 {
+    if (p.contains("pagalba?")) return laiskai;
     return p.contains("rezervacijos?") ? irasai : parkas;
 }
 QJsonDocument DuomenuBaze::rpc(const QString &p, const QJsonObject &d)
@@ -37,6 +40,19 @@ QJsonDocument DuomenuBaze::rpc(const QString &p, const QJsonObject &d)
     if (p == "klientu_sarasas")
         return QJsonDocument(
             QJsonArray{QJsonObject{{"id", "1"}, {"vardas", "Jonas"}, {"email", "j@test.lt"}}});
+    if (p == "siusti_pagalba")
+    {
+        QJsonObject z{{"id",1},{"klientas","1"},{"zinute",d["p_tekstas"]}};
+        laiskai.append(z);
+        return QJsonDocument(z);
+    }
+    if (p == "stabdyti_nuoma")
+    {
+        auto r = irasai.first().toObject();
+        r["sustabdyta"] = d["p_stabdyti"];
+        irasai[0] = r;
+        return QJsonDocument(r);
+    }
     if (p == "atsaukti_rezervacija")
     {
         auto r = irasai.first().toObject();
@@ -153,6 +169,13 @@ int main(int argc, char **argv)
     vaizdas("mano");
     spausti("Profilis");
     vaizdas("profilis");
+    spausti("Pagalba");
+    vaizdas("pagalba");
+    auto laukas = w.findChild<QPlainTextEdit*>();
+    if (!laukas) return 6;
+    laukas->setPlainText("Klausimas apie rezervaciją");
+    spausti("Siųsti");
+    if (laiskai.size()!=1 || !laukas->toPlainText().isEmpty()) return 7;
     spausti("Atsijungti");
     if (argc > 2)
         return 0;
@@ -183,10 +206,33 @@ int main(int argc, char **argv)
     };
     jungtis("a@test.lt");
     vaizdas("admin");
+    spausti("Pranešimai");
+    vaizdas("pranesimai");
+    auto matoma = [&](QString s){
+        laukti();
+        for (auto v : w.findChildren<QLabel*>())
+            if (v->isVisible() && v->text()==s) return true;
+        return false;
+    };
+    if (!matoma("Klausimas apie rezervaciją")) return 8;
     spausti("Rezervacijos");
     vaizdas("rez");
     pasirinkti();
     vaizdas("detales");
+    dialogas("Sustabdyti");
+    spausti("Sustabdyti rezervaciją",false);
+    spausti("Atsijungti");
+    jungtis("j@test.lt");
+    spausti("Mano rezervacijos");
+    spausti("Sustabdytos");
+    if (!matoma("Sustabdyta")) return 9;
+    spausti("Atsijungti");
+    jungtis("a@test.lt");
+    spausti("Rezervacijos");
+    pasirinkti();
+    dialogas("Atnaujinti");
+    spausti("Atnaujinti rezervaciją",false);
+    if (irasai.first().toObject()["sustabdyta"].toBool()) return 10;
     spausti("Jonas    ·    j@test.lt");
     vaizdas("istorija");
     pasirinkti();
@@ -216,6 +262,15 @@ int main(int argc, char **argv)
         return 5;
     spausti("Ataskaitos");
     vaizdas("ataskaitos");
+    spausti("Atsijungti");
+    auto antra = irasai.first().toObject();
+    antra["busena"]="aktyvi";
+    irasai[0]=antra;
+    jungtis("j@test.lt");
+    spausti("Mano rezervacijos");
+    dialogas("Atšaukti rezervaciją");
+    spausti("Atšaukti rezervaciją",false);
+    if (irasai.first().toObject()["busena"]!="atsaukta") return 11;
     spausti("Atsijungti");
     return 0;
 }

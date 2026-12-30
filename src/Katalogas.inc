@@ -151,6 +151,9 @@ void PagrindinisLangas::klientui()
         for (auto x : nuomos)
         {
             auto r = x.toObject();
+            if (statusas(r) == "Sustabdyta")
+                mygtukas(turinys, "Sustabdyta  ·  " + vardas(r["transportas"].toObject()) + "  ·  Nr. " + id(r),
+                         [this]{ b.mano.busena = 5; eiti(Mano, true); }, "geltonas");
             if (statusas(r) == "Vykdoma")
                 mygtukas(turinys,
                          "Dabar nuomojatės  ·  " + vardas(r["transportas"].toObject()) + "  iki " +

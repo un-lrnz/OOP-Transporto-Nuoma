@@ -22,7 +22,7 @@ QString imoka(QJsonObject r)
 // Atsaukima siunciu tik patvirtinus pasirinkima dialoge.
 void PagrindinisLangas::atsaukti(QJsonObject r)
 {
-    if (dirba || statusas(r) != "Būsima")
+    if (dirba || nuo(r) <= siandien() || statusas(r) == "Atšaukta")
         return;
     QDialog langas(this);
     langas.setWindowTitle("Rezervacijos atšaukimas");
@@ -81,7 +81,7 @@ void PagrindinisLangas::istorija()
         return;
     }
     auto h = eile(turinys);
-    QStringList filtrai = {"Visos", "Vykdomos", "Būsimos", "Baigtos", "Atšauktos"};
+    QStringList filtrai = {"Visos", "Vykdomos", "Būsimos", "Baigtos", "Atšauktos", "Sustabdytos"};
     for (int i = 0; i < 5; i++)
         mygtukas(
             h, filtrai[i],
@@ -104,9 +104,11 @@ void PagrindinisLangas::istorija()
         virsus->addStretch();
         tekstas(virsus, s, "etikete");
         marsrutas(v, nuo(r), iki(r));
+        if (s == "Sustabdyta") tekstas(v, "Administratorius sustabdė rezervaciją. Dėl priežasties kreipkitės per „Pagalba“.");
+        if (s == "Vykdoma") tekstas(v, "Nuoma jau prasidėjo. Dėl nutraukimo kreipkitės per „Pagalba“.", "smulkus");
         auto apacia = eile(v);
         tekstas(apacia, eur(sistema.skaicius(r["suma"])) + "   ·   " + imoka(r));
-        if (s == "Būsima")
+        if (nuo(r) > siandien() && s != "Atšaukta")
             mygtukas(apacia, "Atšaukti rezervaciją", [=] { atsaukti(r); }, "nuoroda");
         if (s == "Baigta")
             mygtukas(apacia, "Kartoti rezervaciją", [=] {

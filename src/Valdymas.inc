@@ -145,7 +145,7 @@ void PagrindinisLangas::administruoti()
     };
     QStringList bukles = {"Visos būsenos", "Laisvas", "Išnuomotas", "Išjungtas"};
     QMap<QString, int> uzimta;
-    int kiek[5] = {};
+    int kiek[6] = {};
     QMap<QString, double> sumos;
     for (auto x : nuomos)
     {
@@ -154,7 +154,7 @@ void PagrindinisLangas::administruoti()
         if (i < 1)
             continue;
         kiek[i]++;
-        if (i == 1)
+        if (i == 1 || (i == 5 && nuo(r) <= siandien()))
             uzimta[autoId(r)] = 1;
         if (i != 4)
             sumos[iso(nuo(r)).left(7)] += sistema.skaicius(r["suma"]);
@@ -198,8 +198,8 @@ void PagrindinisLangas::administruoti()
         rodiklis("Laisvi", laisva, Parkas, 1);
         rodiklis("Išnuomoti", naudojama, Parkas, 2);
         h = eile(l);
-        for (int i = 1; i <= 4; i++)
-            rodiklis(QStringList{"", "Vykdomos", "Būsimos", "Baigtos", "Atšauktos"}[i], kiek[i], Rezervacijos,
+        for (int i = 1; i <= 5; i++)
+            rodiklis(QStringList{"", "Vykdomos", "Būsimos", "Baigtos", "Atšauktos", "Sustabdytos"}[i], kiek[i], Rezervacijos,
                      i);
         auto v = kortele(l);
         tekstas(v, "Nuomos suma pagal pradžios mėnesį", "h");
@@ -237,7 +237,11 @@ void PagrindinisLangas::administruoti()
             mygtukas(v, vardas(t), [=] { masina(t); }, "nuoroda");
         else
             tekstas(v, vardas(r["transportas"].toObject()));
-        if (statusas(r) == "Būsima")
+        auto s = statusas(r);
+        if (s == "Būsima" || s == "Vykdoma" || s == "Sustabdyta")
+            mygtukas(eile(v), s == "Sustabdyta" ? "Atnaujinti rezervaciją" : "Sustabdyti rezervaciją",
+                     [=]{ stabdyti(r); }, "nuoroda");
+        if (nuo(r) > siandien() && s != "Atšaukta")
             mygtukas(eile(v), "Atšaukti rezervaciją", [=] { atsaukti(r); });
         return;
     }
@@ -327,7 +331,7 @@ void PagrindinisLangas::administruoti()
             auto s = statusas(r);
             if (s != "Atšaukta")
                 suma += sistema.skaicius(r["suma"]);
-            if (s == "Vykdoma" || s == "Būsima")
+            if (s == "Vykdoma" || s == "Būsima" || s == "Sustabdyta")
                 tekstas(v,
                         s + "   ·   " + vardas(r["transportas"].toObject()) + "   " + iso(nuo(r)) + " – " +
                             iso(iki(r)),
@@ -359,7 +363,7 @@ void PagrindinisLangas::administruoti()
             mygtukas(h, "‹ 14 d.", [=] { slinkti(-14); }, "nuoroda");
             tekstas(h, iso(b.juostosPradzia) + " – " + iso(b.juostosPradzia.addDays(13)));
             mygtukas(h, "14 d. ›", [=] { slinkti(14); }, "nuoroda");
-            tekstas(l, "Žalia – vykdoma, geltona – būsima, pilka – baigta. Atšauktos vietos neužima.");
+            tekstas(l, "Žalia – vykdoma, geltona – būsima, pilka – baigta, oranžinė – sustabdyta. Atšauktos vietos neužima.");
         }
         else
         {
@@ -424,7 +428,7 @@ void PagrindinisLangas::administruoti()
             auto w = new QTableWidgetItem("#" + id(r));
             w->setToolTip(p + " · " + s + " · " + iso(nuo(r)) + " – " + iso(iki(r)));
             w->setData(Qt::UserRole, r);
-            w->setBackground(QColor(s == "Būsima" ? "#F5C400" : s == "Vykdoma" ? "#A4DFCD" : "#DEE1DC"));
+            w->setBackground(QColor(s == "Sustabdyta" ? "#FFAF80" : s == "Būsima" ? "#F5C400" : s == "Vykdoma" ? "#A4DFCD" : "#DEE1DC"));
             t->setItem(i, pr + 1, w);
             if (gal - pr > 1)
                 t->setSpan(i, pr + 1, 1, gal - pr);

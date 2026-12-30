@@ -57,6 +57,7 @@ class PagrindinisLangas : public QWidget
         Patvirtinta,
         Mano,
         Profilis,
+        Pagalba,
         Apzvalga,
         Rezervacijos,
         Parkas,
@@ -64,7 +65,8 @@ class PagrindinisLangas : public QWidget
         Ataskaitos,
         KlientasInfo,
         RezInfo,
-        AutoInfo
+        AutoInfo,
+        Pranesimai
     };
     struct Filtras
     {
@@ -100,6 +102,8 @@ class PagrindinisLangas : public QWidget
     void klientui();
     void nuomoti();
     void administruoti();
+    void laiskai();
+    void stabdyti(QJsonObject r);
     void istorija();
     void atsaukti(QJsonObject r);
     void redaguoti(QJsonObject t);

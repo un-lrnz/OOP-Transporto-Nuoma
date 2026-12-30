@@ -20,6 +20,9 @@ public:
     QJsonArray transportas(bool visi, const QString& pradzia = {}, const QString& pabaiga = {});
     QJsonArray rezervacijos(bool visos);
     QJsonArray klientai();
+    bool siustiPagalba(const QString& tekstas);
+    QJsonArray pranesimai();
+    bool sustabdyti(qint64 nr, bool stabdyti);
     QJsonObject rezervuoti(qint64 id, const QString& pradzia, const QString& pabaiga, double suma, const QString& uzklausa);
     bool atsaukti(qint64 id);
     bool saugotiTransporta(const QJsonObject& duomenys);
