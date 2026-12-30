@@ -1,0 +1,14 @@
+build/
+cmake-build-*/
+*.exe
+*.o
+*.obj
+*.dll
+*.pdb
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.vscode/
+.idea/
