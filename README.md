@@ -1,12 +1,22 @@
 # Transporto priemoniu nuomos sistema (C++ OOP)
 
-Kursinio darbo projektas: klasiu hierarchija, inkapsuliacija, abstrakcija, dinaminis ir statinis polimorfizmas, sajasa ir daugiapakopis paveldejimas.
+Tai mano objektinio programavimo projektas. Kuriu transporto nuomos sistema, kurioje klientai gales perziureti transporta, apskaiciuoti kaina ir atlikti rezervacijas. Administratorius veliau gales tvarkyti transporto priemones ir rezervacijas.
 
-## Busena
+## Kas jau padaryta
 
-**0.1.0: tik veikiantis OOP pagrindas, dar ne pilna nuomos sistema.** Dabar yra transporto klases, kainos skaiciavimas, rezervacijos busenos modelis ir automatizuoti testai. Kliento/administratoriaus prisijungimas, duomenu baze ir UC1-UC12 dar nerealizuoti.
+- Sukurtos transporto klases: Transportas, Automobilis, Elektromobilis, Motociklas ir Dviratis.
+- Yra INuomojamas sajasa, paveldimumas, abstrakti klase, polimorfizmas ir kainos skaiciavimas.
+- Sukurta Rezervacija klase ir pradiniai automatizuoti testai.
+- Supabase PostgreSQL projekte sukurta duomenu baze (2026-12-30).
+- Sukurtos keturios lenteles: profiliai, administratoriai, transportas, rezervacijos.
+- Visoms lentelems ijungtas RLS, nustatytos pradines teises.
+- Ideti keturi transporto pavyzdziai.
 
-## Kompiliavimas (CMake, C++17)
+**Svarbu:** programa dar nera pilnai prijungta prie Supabase. Prisijungimas ir UC1-UC12 dar neuzbaigti. Duomenu baze sukurta, bet autentifikacijos bei rezervaciju rasymo funkcijos dar kuriamos.
+
+## Kaip paleisti
+
+Reikia CMake ir C++17 kompiliatoriaus:
 
 ```bash
 cmake -S . -B build
@@ -14,20 +24,28 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-Windows kompiuteryje reikia tureti C++17 kompiliatoriu ir CMake; siame etape parengtas pradinio kodo build, ne isleidimo .exe.
+Dabar paleidziama OOP modelio demonstracija. Windows .exe su internetine duomenu baze dar neparuostas.
 
-## Supabase / PostgreSQL
+## Supabase
 
-`database/schema.sql` pateikia planuojama pradine duomenu bazes struktura su RLS. **SQL dar nepaleistas Supabase projekte.** Jis reikalauja papildomo autentifikacijos ir autorizacijos testavimo. Administratoriai turi buti paskirti patikimu serverio veiksmu, ne kliento nustatymais. Niekada nekelti `service_role` / `secret` rakto i C++ kliento programa arba GitHub.
+Projektas: `xzutcqltsyetgtlhwmav`
 
-## Planuojami UC
+API URL: `https://xzutcqltsyetgtlhwmav.supabase.co`
 
-UC1 registracija; UC2 prisijungimas; UC3 transporto perziura; UC4 filtravimas; UC5 kainos skaiciavimas; UC6 rezervavimas; UC7 rezervaciju perziura; UC8 atsaukimas; UC9 transporto tvarkymas; UC10 rezervaciju administravimas; UC11 klientu informacija; UC12 ataskaitos.
+- `database/schema.sql` - duomenu bazes struktura ir RLS teises.
+- `database/seed.sql` - transporto pavyzdziai.
+- `.env.example` - reikalingi kliento nustatymai, be slaptu raktu.
+
+Neikelti duomenu bazes slaptazodzio ar `service_role` / `secret` rakto i GitHub ir C++ programa.
+
+## Planuojamos funkcijos
+
+UC1 registracija; UC2 prisijungimas; UC3 transporto perziura; UC4 filtravimas; UC5 kainos skaiciavimas; UC6 rezervavimas; UC7 savo rezervaciju perziura; UC8 atsaukimas; UC9 transporto tvarkymas; UC10 rezervaciju administravimas; UC11 klientu informacija; UC12 ataskaitos.
 
 ## Aplankai
 
-- `include/` – klasiu deklaracijos ir Doxygen komentarai.
-- `src/` – C++ realizacijos.
-- `tests/` – CTest testai.
-- `database/` – SQL struktura ir debesijos integracijos planas.
-- `docs/` – architekturos pastabos.
+- `include/` - klasiu antrastes.
+- `src/` - C++ kodas.
+- `tests/` - programos testai.
+- `database/` - SQL failai.
+- `docs/` - projekto paaiskinimai.
