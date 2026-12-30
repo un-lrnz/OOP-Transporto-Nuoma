@@ -37,7 +37,8 @@ create index if not exists idx_rezervacijos_transportas on public.rezervacijos(t
 create index if not exists idx_rezervacijos_klientas on public.rezervacijos(kliento_id);
 
 -- Neleidziamos persidengiancios aktyvios nuomos tam paciam transportui.
-create extension if not exists btree_gist;
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
 alter table public.rezervacijos
     add constraint nesikertancios_rezervacijos
     exclude using gist (transporto_id with =, daterange(pradzia, pabaiga, '[)') with &&)
