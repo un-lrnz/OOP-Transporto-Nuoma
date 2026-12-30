@@ -2,8 +2,9 @@
 #include "INuomojamas.hpp"
 #include <string>
 
-/** @brief Abstrakti viso nuomojamo transporto bazine klase. */
-class Transportas : public INuomojamas {
+/** @brief Cia saugomi bendri visu transporto priemoniu duomenys. */
+class Transportas : public INuomojamas
+{
 private:
     int id_;
     std::string marke_;
@@ -19,7 +20,7 @@ public:
     virtual std::string tipas() const = 0;
     double apskaiciuotiKaina(int dienos) const override;
     /**
-     * @brief Perkrauta funkcija, rodanti statini polimorfizma.
+     * @brief Apskaiciuoja nuomos kaina su nuolaida.
      * @param dienos Nuomos dienu skaicius.
      * @param nuolaidosProcentai Nuolaida nuo 0 iki 100.
      * @return Galutine nuomos suma.
