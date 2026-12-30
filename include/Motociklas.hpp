@@ -1,8 +1,9 @@
 #pragma once
 #include "Transportas.hpp"
 
-/** @brief Transporto hierarchijos motociklo saka. */
-class Motociklas : public Transportas {
+/** @brief Motociklas turi papildoma variklio kubaturos lauka. */
+class Motociklas : public Transportas
+{
 private:
     int kubatura_;
 public:
