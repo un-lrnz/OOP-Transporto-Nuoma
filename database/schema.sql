@@ -1,4 +1,4 @@
--- Pradine duomenu bazes struktura. Supabase dar neisbandyta.
+-- Pradine duomenu bazes struktura. Supabase PostgreSQL pradiniai duomenys ir RLS.
 -- Paskyru slaptazodziai saugomi tik per Supabase Auth, ne siose lentelese.
 
 create table if not exists public.profiliai (
@@ -63,3 +63,9 @@ create policy rezervacijos_savo_skaitymas on public.rezervacijos for select to a
 -- Kol kas klientas negali tiesiogiai keisti transporto ir rezervaciju.
 -- Rezervacija kuriama per saugu serverio RPC, kuris is naujo apskaiciuoja kaina,
 -- tikrina laikotarpi ir leidimus. Nenaudoti kliento pateikiamos 'suma'.
+
+-- Tik minimalios prieigos teises Data API. RLS riboja eilutes.
+revoke all on table public.profiliai, public.administratoriai, public.transportas, public.rezervacijos from anon, authenticated;
+grant select on public.transportas to anon, authenticated;
+grant select, insert, update on public.profiliai to authenticated;
+grant select on public.administratoriai, public.rezervacijos to authenticated;
