@@ -1,5 +1,13 @@
 -- Testai su laikinais naudotojais ir transportu. Pabaigoje viskas atsaukiama.
 begin;
+do $$
+begin
+    if private.nuomos_kaina('automobilis',35,3)<>105
+       or private.nuomos_kaina('elektromobilis',65,3)<>195
+       or private.nuomos_kaina('motociklas',29,3)<>102
+       or private.nuomos_kaina('dviratis',1.01,3)<>2.42
+    then raise exception 'Transporto kainodaros klaida'; end if;
+end $$;
 insert into auth.users(id,email,raw_user_meta_data)
 values
  ('2cfb1141-c6b9-4aea-9f4b-d8d832d5bd51','nuoma-test-a@example.invalid','{"vardas":"Testas A"}'),
@@ -16,6 +24,7 @@ declare
     d date := (now() at time zone 'Europe/Vilnius')::date + 5;
     u uuid := '2cfb1141-c6b9-4aea-9f4b-d8d832d5bd54';
     r jsonb;
+    kitas jsonb;
     atmesta boolean;
 begin
     if not exists(select 1 from public.profiliai where vardas='Testas A') then raise exception 'Profilis nesukurtas'; end if;
@@ -60,6 +69,23 @@ begin
     exception when insufficient_privilege then atmesta:=true;
     end;
     if not atmesta then raise exception 'Klientui leistas klientu sarasas'; end if;
+    kitas:=public.rezervuoti_demo(t,d+3,d+4,10,gen_random_uuid());
+    perform public.atsaukti_rezervacija((kitas->>'id')::bigint);
+    if not exists(select 1 from public.laisvas_transportas(d+3,d+4) where id=t) then
+        raise exception 'Atsaukta rezervacija vis dar uzima transporta';
+    end if;
+    atmesta:=false;
+    begin
+        perform public.atsaukti_rezervacija((kitas->>'id')::bigint);
+    exception when raise_exception then atmesta:=true;
+    end;
+    if not atmesta then raise exception 'Leista atsaukti antra karta'; end if;
+    atmesta:=false;
+    begin
+        perform public.rezervuoti_demo(t,d-6,d-5,10,gen_random_uuid());
+    exception when raise_exception then atmesta:=true;
+    end;
+    if not atmesta then raise exception 'Leista rezervacija praeityje'; end if;
 end $$;
 select set_config('request.jwt.claim.sub','2cfb1141-c6b9-4aea-9f4b-d8d832d5bd52',true);
 do $$
@@ -87,6 +113,18 @@ begin
     exception when raise_exception then atmesta:=true;
     end;
     if not atmesta then raise exception 'Leista isjungti uzimta transporta'; end if;
+    atmesta:=false;
+    begin perform public.rezervuoti_demo(t,d+5,d+6,10,gen_random_uuid());
+    exception when insufficient_privilege then atmesta:=true;
+    end;
+    if not atmesta then raise exception 'Administratoriui leista rezervuoti'; end if;
+    atmesta:=false;
+    begin perform public.saugoti_transporta(t,'motociklas','Testinis','Dviratis',10,true,null,500,null,null);
+    exception when raise_exception then atmesta:=true;
+    end;
+    if not atmesta then raise exception 'Leista pakeisti transporto tipa'; end if;
+    perform public.saugoti_transporta(t,'dviratis','Testinis','Dviratis',12,true,null,null,null,false);
+    if (select suma from public.rezervacijos where id=r)<>24 then raise exception 'Istorine suma pasikeite'; end if;
     a:=public.nuomos_ataskaita(d,d+3);
     if (a->>'suma')::numeric<24 or (a->>'neatsauktos')::int<1 then raise exception 'Ataskaitos klaida'; end if;
     if not exists(select 1 from jsonb_array_elements(a->'uzimtumas') x where (x->>'id')::bigint=t and (x->>'dienos')::int=3)

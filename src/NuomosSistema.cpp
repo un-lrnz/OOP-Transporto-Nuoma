@@ -3,6 +3,7 @@
 #include "Elektromobilis.hpp"
 #include "Motociklas.hpp"
 #include "Dviratis.hpp"
+#include "Rezervacija.hpp"
 #include <stdexcept>
 
 double NuomosSistema::skaicius(const QJsonValue& v)
@@ -45,7 +46,21 @@ void NuomosSistema::atsijungti() { db.atsijungti(); sesija.reset(); }
 QJsonArray NuomosSistema::transportas(bool visi, const QString& pradzia, const QString& pabaiga)
 {
     if (!pradzia.isEmpty())
-        return db.rpc("laisvas_transportas",{{"p_pradzia",pradzia},{"p_pabaiga",pabaiga}}).array();
+    {
+        QJsonArray visiLaisvi;
+        for (int pos=0;;)
+        {
+            auto ats=db.rpc("laisvas_transportas?order=id&limit=200&offset="+QString::number(pos),
+                {{"p_pradzia",pradzia},{"p_pabaiga",pabaiga}});
+            if (!db.klaida.isEmpty()) return {};
+            if (!ats.isArray()) { db.klaida="Negautas laisvo transporto sarasas"; return {}; }
+            auto dalis=ats.array();
+            for (const auto& eil : dalis) visiLaisvi.append(eil);
+            if (dalis.size()<200) break;
+            pos+=int(dalis.size());
+        }
+        return visiLaisvi;
+    }
     return db.sarasas(QString("/rest/v1/transportas?select=*&order=id") + (visi ? "" : "&aktyvus=eq.true"));
 }
 
@@ -88,8 +103,6 @@ std::unique_ptr<Transportas> NuomosSistema::transportoObjektas(const QJsonObject
 
 QString NuomosSistema::busena(const QJsonObject& r, const QString& siandien)
 {
-    if (r["busena"].toString()=="atsaukta") return "Atsaukta";
-    if (siandien < r["pradzia"].toString()) return "Busima";
-    if (siandien < r["pabaiga"].toString()) return "Vykdoma";
-    return "Baigta";
+    return QString::fromStdString(Rezervacija::busenaPagalData(r["pradzia"].toString().toStdString(),
+        r["pabaiga"].toString().toStdString(),siandien.toStdString(),r["busena"].toString()=="atsaukta"));
 }

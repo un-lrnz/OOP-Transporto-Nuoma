@@ -24,3 +24,13 @@ int Rezervacija::dienos() const
 {
     return dienos_;
 }
+
+std::string Rezervacija::busenaPagalData(const std::string& pradzia, const std::string& pabaiga,
+    const std::string& siandien, bool atsaukta)
+{
+    // Datos yra YYYY-MM-DD, todel galima jas palyginti kaip teksta.
+    if (atsaukta) return "Atsaukta";
+    if (siandien < pradzia) return "Busima";
+    if (siandien < pabaiga) return "Vykdoma";
+    return "Baigta";
+}

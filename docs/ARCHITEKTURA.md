@@ -9,7 +9,7 @@ Qt grafinis langas (PagrindinisLangas) iskviecia NuomosSistema klases metodus. N
 - Kainai skaiciuoti naudojami virtualus metodai bei metodo perkrova.
 - Naudotojas yra abstrakti klase, Klientas ir Administratorius nustato vaidmeni.
 - NuomosSistema turi DuomenuBaze objekta (kompozicija), sesija valdoma unique_ptr.
-- Rezervacija yra atskira modelio klase. REST ekrane rezervaciju statusas apskaiciuojamas pagal datas ir atsaukimo pozymi.
+- Rezervacija yra atskira modelio klase. Rezervaciju statusas apskaiciuojamas Rezervacija klases metodu pagal datas ir atsaukimo pozymi.
 
 ## PostgreSQL
 

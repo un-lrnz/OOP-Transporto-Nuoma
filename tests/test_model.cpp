@@ -38,6 +38,10 @@ int main()
     assert(r.atsaukti());
     assert(!r.atsaukti());
     assert(r.busena() == RezervacijosBusena::Atsaukta);
+    assert(Rezervacija::busenaPagalData("2027-01-03","2027-01-05","2027-01-02",false) == "Busima");
+    assert(Rezervacija::busenaPagalData("2027-01-03","2027-01-05","2027-01-03",false) == "Vykdoma");
+    assert(Rezervacija::busenaPagalData("2027-01-03","2027-01-05","2027-01-05",false) == "Baigta");
+    assert(Rezervacija::busenaPagalData("2027-01-03","2027-01-05","2027-01-02",true) == "Atsaukta");
     bool klaida = false;
     try { a.apskaiciuotiKaina(0); } catch (const std::invalid_argument&) { klaida = true; }
     assert(klaida);

@@ -51,6 +51,20 @@ jobs:
           Copy-Item build-qt/Release/TransportoNuomaGUI.exe dist/
           windeployqt --release --compiler-runtime --force dist/TransportoNuomaGUI.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check packaged app and Supabase REST API
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          # Paleidziama programa jau is dist, ne is Qt diegimo aplanko.
+          $env:QT_PLUGIN_PATH = ''
+          $env:QT_QPA_PLATFORM_PLUGIN_PATH = ''
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $exe = (Resolve-Path dist/TransportoNuomaGUI.exe).Path
+          foreach ($arg in @('--self-test','--api-test')) {
+            $p = Start-Process -FilePath $exe -ArgumentList $arg -WorkingDirectory (Split-Path $exe) -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "Test timeout: $arg" }
+            if ($p.ExitCode -ne 0) { throw "Test failed: $arg ($($p.ExitCode))" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: TransportoNuoma-Windows
