@@ -1,8 +1,9 @@
 #pragma once
 #include "Transportas.hpp"
 
-/** @brief Automobilio klase paveldi transporta. */
-class Automobilis : public Transportas {
+/** @brief Automobilis perima bendrus transporto duomenis. */
+class Automobilis : public Transportas
+{
 private:
     int vietuSkaicius_;
 public:
