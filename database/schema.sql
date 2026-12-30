@@ -1,4 +1,4 @@
--- Supabase PostgreSQL pradinė schema. Tai dar NE paleistas ir NE saugumo audituotas SQL.
+-- Pradine duomenu bazes struktura. Supabase dar neisbandyta.
 -- Paskyru slaptazodziai saugomi tik per Supabase Auth, ne siose lentelese.
 
 create table if not exists public.profiliai (
@@ -60,6 +60,6 @@ create policy transporto_viesas_skaitymas on public.transportas for select to an
 -- Tik klientas mato savo rezervacijas. Administratoriaus skaitymui bus sukurtas atskiras patikimas endpoint.
 create policy rezervacijos_savo_skaitymas on public.rezervacijos for select to authenticated using (kliento_id = (select auth.uid()));
 
--- Sąmoningai NĖRA INSERT/UPDATE/DELETE politikų transportui ar rezervacijoms.
--- Rezervacija kuriama per saugų serverio RPC, kuris iš naujo apskaičiuoja kainą,
--- tikrina laikotarpį ir leidimus. Nenaudoti kliento pateikiamos 'suma'.
+-- Kol kas klientas negali tiesiogiai keisti transporto ir rezervaciju.
+-- Rezervacija kuriama per saugu serverio RPC, kuris is naujo apskaiciuoja kaina,
+-- tikrina laikotarpi ir leidimus. Nenaudoti kliento pateikiamos 'suma'.
