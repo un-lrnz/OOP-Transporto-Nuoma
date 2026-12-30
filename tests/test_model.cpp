@@ -3,13 +3,18 @@
 #include "Elektromobilis.hpp"
 #include "Motociklas.hpp"
 #include "Rezervacija.hpp"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <cmath>
 #include <stdexcept>
 #include <type_traits>
-int main() {
+int main()
+{
     static_assert(std::is_abstract<Transportas>::value, "Transportas turi buti abstrakti klase");
     static_assert(std::is_abstract<INuomojamas>::value, "INuomojamas turi buti sajasa");
+    // Tikrinama ar teisingai apskaiciuojama nuomos kaina.
     Automobilis a(1, "Toyota", "Corolla", 40, 5);
     assert(a.apskaiciuotiKaina(3) == 120);
     assert(a.apskaiciuotiKaina(3, 10.0) == 108);
