@@ -1,0 +1,35 @@
+name: Windows Qt build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - name: Kompiliavimas
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release
+          ctest --test-dir build -C Release --output-on-failure
+      - name: Programos paruosimas
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist
+          Copy-Item build/Release/TransportoNuoma.exe dist/
+          if (Select-String -Path CMakeLists.txt -Pattern 'Qt6::Widgets' -Quiet) {
+            windeployqt --release --compiler-runtime dist/TransportoNuoma.exe
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TransportoNuoma-Windows
+          path: dist/
+          if-no-files-found: error
