@@ -1,0 +1,34 @@
+#include "Automobilis.hpp"
+#include "Dviratis.hpp"
+#include "Elektromobilis.hpp"
+#include "Motociklas.hpp"
+#include "Rezervacija.hpp"
+#include <cassert>
+#include <cmath>
+#include <stdexcept>
+#include <type_traits>
+int main() {
+    static_assert(std::is_abstract<Transportas>::value, "Transportas turi buti abstrakti klase");
+    static_assert(std::is_abstract<INuomojamas>::value, "INuomojamas turi buti sajasa");
+    Automobilis a(1, "Toyota", "Corolla", 40, 5);
+    assert(a.apskaiciuotiKaina(3) == 120);
+    assert(a.apskaiciuotiKaina(3, 10.0) == 108);
+    Transportas* t = &a;
+    assert(t->tipas() == "automobilis");
+    Elektromobilis e(2, "Tesla", "3", 60, 5, 75);
+    t = &e;
+    assert(t->tipas() == "elektromobilis");
+    Motociklas m(3, "Honda", "CB", 25, 500);
+    assert(m.tipas() == "motociklas");
+    Dviratis d(4, "Cube", "Aim", 10);
+    assert(d.apskaiciuotiKaina(2) == 20);
+    Rezervacija r(1, 3);
+    assert(r.busena() == RezervacijosBusena::Aktyvi);
+    assert(r.atsaukti());
+    assert(!r.atsaukti());
+    assert(r.busena() == RezervacijosBusena::Atsaukta);
+    bool klaida = false;
+    try { a.apskaiciuotiKaina(0); } catch (const std::invalid_argument&) { klaida = true; }
+    assert(klaida);
+    return 0;
+}
