@@ -45,6 +45,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build-qt -C Release --output-on-failure
       - name: Package Windows app
+        id: package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist
@@ -56,10 +57,14 @@ jobs:
           # Pridedamos MSVC bibliotekos, kad nereiketu Visual Studio kitame kompiuteryje.
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          $redist = Get-ChildItem "$vs/VC/Redist/MSVC" -Directory | Sort-Object Name -Descending | Select-Object -First 1
-          $crt = Get-ChildItem "$($redist.FullName)/x64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
-          if (-not $crt) { throw "MSVC redist nerastas" }
-          Copy-Item "$($crt.FullName)/*.dll" dist/
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if ($crt) {
+            Copy-Item "$($crt.FullName)/*.dll" dist/
+          } else {
+            Write-Warning "MSVC DLL aplankas nerastas. Pridedama oficiali VC++ redist diegimo nuoroda."
+            "https://aka.ms/vc14/vc_redist.x64.exe" | Set-Content dist/VC-redist-download.txt
+          }
           if (-not (Test-Path dist/platforms/qwindows.dll) -or -not (Test-Path dist/tls/qschannelbackend.dll)) {
             throw "Truksta Qt Windows arba TLS papildinio"
           }
@@ -78,6 +83,7 @@ jobs:
             if ($p.ExitCode -ne 0) { throw "Test failed: $arg ($($p.ExitCode))" }
           }
       - uses: actions/upload-artifact@v4
+        if: always() && steps.package.outcome == 'success'
         with:
           name: TransportoNuoma-Windows
           path: dist/
