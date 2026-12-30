@@ -1,10 +1,33 @@
-# Architektura ir kitas etapas
+# Projekto architektura
 
-1. Windows C++17 konsoline programa; OOP klases padalintos i `.hpp` ir `.cpp`.
-2. GitHub saugo tik koda, SQL struktura, testus ir dokumentacija. Duomenu bazes ir slaptu raktu GitHub'e nera.
-3. Debesies saugykla: Supabase PostgreSQL (dar nesukurta / nepaleista).
-4. Duomenu prieiga planuojama per HTTPS ir Supabase Auth naudotojo zetonus; public publishable key nera administratoriaus raktas.
-5. Rezervaciju rasymas turi eiti per patikima RPC arba backend API, kuris kontroliuoja kaina, uzimtuma, teises ir bukles keitimus. Negalima tiesiogiai pasitiketi C++ kliento skaiciuojama suma.
-6. Pasibaigus darbams isbandyti isleidimo .exe kitoje Windows sistemoje, GitHub Releases ir Supabase prieiga.
+## Kaip veiks sistema
 
-Pastaba: `database/schema.sql` dar nebandytas Supabase vykdymo aplinkoje ir nera galutine schema.
+C++ konsoline programa naudojama kompiuteryje, o duomenys bus saugomi Supabase PostgreSQL debesyje. Programa per HTTPS kreipsis i Supabase REST API. Naudotojai prisijungs per Supabase Auth.
+
+GitHub laikomas kodas ir SQL failai. Slaptazodziu repozitorijoje nera.
+
+## Duomenu baze
+
+Supabase projektas: `xzutcqltsyetgtlhwmav`, regionas `eu-north-1`.
+
+2026-12-30 sukuriau keturias lenteles:
+
+1. `profiliai` - naudotoju vardai, susieti su Auth paskyromis.
+2. `administratoriai` - kuriems naudotojams suteiktos administratoriaus teises.
+3. `transportas` - nuomojamos transporto priemones ir ju kainos.
+4. `rezervacijos` - kliento, transporto, datu ir sumos duomenys.
+
+Ijungtas RLS, kad naudotojas negaletu matyti kito kliento rezervaciju. Transporto sarasas matomas viesai. Kol kas nera galimybes tiesiogiai rasyti rezervaciju is kliento programos, nes reikia papildomos serverio patikros.
+
+## Kas dar liko
+
+- Prijungti C++ prie Supabase REST API.
+- Registracija ir prisijungimas per Supabase Auth.
+- Saugus rezervacijos sukurimas ir atsaukimas.
+- Administratoriaus teises, transporto ir rezervaciju valdymas.
+- Pilni UC1-UC12 testai.
+- Windows .exe patikrinimas kitame kompiuteryje.
+
+## Saugumas
+
+C++ programoje bus naudojamas tik publishable key. Database password ir secret/service_role raktas nebus saugomi kode. Serveris tikrins naudotojo teises, rezervacijos datas ir kainas.
