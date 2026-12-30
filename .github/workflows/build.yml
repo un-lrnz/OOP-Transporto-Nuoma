@@ -3,6 +3,7 @@ name: C++ build and tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   linux:
@@ -26,3 +27,32 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Test
         run: ctest --test-dir build --config Release --output-on-failure
+
+  qt-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Configure Qt
+        run: cmake -S . -B build-qt -G "Visual Studio 17 2022" -A x64 -DNUOMA_QT=ON
+      - name: Build Qt
+        run: cmake --build build-qt --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build-qt -C Release --output-on-failure
+      - name: Package Windows app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist
+          Copy-Item build-qt/Release/TransportoNuomaGUI.exe dist/
+          windeployqt --release --compiler-runtime dist/TransportoNuomaGUI.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TransportoNuoma-Windows
+          path: dist/
+          if-no-files-found: error
