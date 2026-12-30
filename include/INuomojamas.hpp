@@ -1,7 +1,8 @@
 #pragma once
 
-/** @brief Sajasa nuomos kainos apskaiciavimui. */
-class INuomojamas {
+/** @brief Sajasa, skirta nuomos kainai apskaiciuoti. */
+class INuomojamas
+{
 public:
     /**
      * @brief Apskaiciuoja nuomos kaina nurodytam dienu skaiciui.
