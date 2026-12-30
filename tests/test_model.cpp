@@ -25,8 +25,14 @@ int main()
     assert(t->tipas() == "elektromobilis");
     Motociklas m(3, "Honda", "CB", 25, 500);
     assert(m.tipas() == "motociklas");
+    t = &m;
+    assert(t->apskaiciuotiKaina(3) == 90);
     Dviratis d(4, "Cube", "Aim", 10);
     assert(d.apskaiciuotiKaina(2) == 20);
+    t = &d;
+    assert(t->apskaiciuotiKaina(3) == 24);
+    Dviratis apvalinimas(5, "A", "B", 1.01, true);
+    assert(std::abs(apvalinimas.apskaiciuotiKaina(3) - 2.42) < 0.00001);
     Rezervacija r(1, 3);
     assert(r.busena() == RezervacijosBusena::Aktyvi);
     assert(r.atsaukti());

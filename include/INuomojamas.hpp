@@ -1,6 +1,6 @@
 #pragma once
 
-/** @brief Sajasa, skirta nuomos kainai apskaiciuoti. */
+/** @brief Sasaja, skirta nuomos kainai apskaiciuoti. */
 class INuomojamas
 {
 public:

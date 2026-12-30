@@ -2,6 +2,7 @@
 #include <QNetworkAccessManager>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QString>
 
 /** @brief Bendravimas su Supabase per REST API. */
@@ -9,21 +10,19 @@ class DuomenuBaze
 {
 private:
     QNetworkAccessManager tinklas;
-    QByteArray tokenas;
+    QByteArray tokenas, atnaujinimoTokenas;
+    qint64 galiojaIki = 0;
+    QJsonDocument siusti(const QString& kelias, const QJsonDocument& duomenys, bool suSesija);
+    bool issaugotiSesija(const QJsonObject& atsakymas);
+    bool atnaujintiSesija();
 public:
-    /** @brief Siuncia API uzklausa.
-     * @param kelias API adresas.
-     * @param duomenys POST duomenys, arba tuscias dokumentas GET uzklausai.
-     * @return Serverio JSON atsakymas.
-     */
-    QJsonDocument uzklausa(const QString &kelias, const QJsonDocument &duomenys = {});
-    /** @brief Prisijungia prie paskyros.
-     * @param pastas El. pastas.
-     * @param slaptazodis Paskyros slaptazodis.
-     * @return Ar prisijungimas pavyko.
-     */
-    bool prisijungti(const QString &pastas, const QString &slaptazodis);
-    /** @brief Isvalo prisijungimo sesija. */
-    void atsijungti();
     QString klaida;
+    QString naudotojoId;
+    bool prisijungti(const QString& pastas, const QString& slaptazodis);
+    bool registruotis(const QString& vardas, const QString& pastas, const QString& slaptazodis);
+    void atsijungti();
+    bool prisijunges() const { return !tokenas.isEmpty(); }
+    QJsonDocument uzklausa(const QString& kelias, const QJsonDocument& duomenys = {});
+    QJsonArray sarasas(const QString& kelias);
+    QJsonDocument rpc(const QString& funkcija, const QJsonObject& parametrai = {});
 };

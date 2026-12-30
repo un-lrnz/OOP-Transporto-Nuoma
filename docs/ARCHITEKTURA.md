@@ -1,33 +1,27 @@
 # Projekto architektura
 
-## Kaip veiks sistema
+Qt grafinis langas (PagrindinisLangas) iskviecia NuomosSistema klases metodus. NuomosSistema turi DuomenuBaze objekta ir prisijungusio naudotojo rodykle. DuomenuBaze siuncia HTTPS uzklausas i Supabase. Transporto klases skaiciuoja preliminaria kaina C++ puseje, o PostgreSQL funkcija ja perskaiciuoja pries rezervuojant.
 
-C++ konsoline programa naudojama kompiuteryje, o duomenys bus saugomi Supabase PostgreSQL debesyje. Programa per HTTPS kreipsis i Supabase REST API. Naudotojai prisijungs per Supabase Auth.
+## Objektinis programavimas
 
-GitHub laikomas kodas ir SQL failai. Slaptazodziu repozitorijoje nera.
+- Transportas yra abstrakti klase, realizuojanti INuomojamas sasaja.
+- Automobilis, Elektromobilis, Motociklas ir Dviratis paveldi bendrus duomenis.
+- Kainai skaiciuoti naudojami virtualus metodai bei metodo perkrova.
+- Naudotojas yra abstrakti klase, Klientas ir Administratorius nustato vaidmeni.
+- NuomosSistema turi DuomenuBaze objekta (kompozicija), sesija valdoma unique_ptr.
+- Rezervacija yra atskira modelio klase. REST ekrane rezervaciju statusas apskaiciuojamas pagal datas ir atsaukimo pozymi.
 
-## Duomenu baze
+## PostgreSQL
 
-Supabase projektas: `xzutcqltsyetgtlhwmav`, regionas `eu-north-1`.
+Penki rinkiniai: profiliai, administratoriai, transportas, rezervacijos, mokejimai.
+Auth paskyros saugomos atskirai Supabase Auth. RLS apsaugo kiekviena lentele. RPC funkcijos leidzia rezervuoti, atsaukti, tvarkyti transporta ir perziureti ataskaitas pagal role. Rezervacija ir mokejimas irasomi atomiskai, kainos fiksuojamos tiksliai numeric(10,2) (eurai su dviem skaitmenimis po kablelio).
+Datoms taikomas [pradzia,pabaiga) intervalas, naudojama Vilniaus laiko zona.
+Testinis mokejimas nera bankinis pervedimas. Korteles duomenys nepatenka i API ir DB.
+GitHub Actions kompiliuoja Windows EXE ir Qt bibliotekas i viena parsisiunciama aplanka.
 
-2026-12-30 sukuriau keturias lenteles:
+## UC susiejimas
 
-1. `profiliai` - naudotoju vardai, susieti su Auth paskyromis.
-2. `administratoriai` - kuriems naudotojams suteiktos administratoriaus teises.
-3. `transportas` - nuomojamos transporto priemones ir ju kainos.
-4. `rezervacijos` - kliento, transporto, datu ir sumos duomenys.
-
-Ijungtas RLS, kad naudotojas negaletu matyti kito kliento rezervaciju. Transporto sarasas matomas viesai. Kol kas nera galimybes tiesiogiai rasyti rezervaciju is kliento programos, nes reikia papildomos serverio patikros.
-
-## Kas dar liko
-
-- Prijungti C++ prie Supabase REST API.
-- Registracija ir prisijungimas per Supabase Auth.
-- Saugus rezervacijos sukurimas ir atsaukimas.
-- Administratoriaus teises, transporto ir rezervaciju valdymas.
-- Pilni UC1-UC12 testai.
-- Windows .exe patikrinimas kitame kompiuteryje.
-
-## Saugumas
-
-C++ programoje bus naudojamas tik publishable key. Database password ir secret/service_role raktas nebus saugomi kode. Serveris tikrins naudotojo teises, rezervacijos datas ir kainas.
+UC1-2: registracija, prisijungimas ir atsijungimas.
+UC3-5: katalogas, paieska, datos ir kaina.
+UC6-8: testinis mokejimas, rezervavimas, perziura, atsaukimas.
+UC9-12: transporto parko valdymas, rezervaciju valdymas, klientu informacija ir ataskaitos.

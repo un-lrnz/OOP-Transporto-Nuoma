@@ -12,3 +12,9 @@ std::string Motociklas::tipas() const
 {
     return "motociklas";
 }
+
+// Prie paros kainos pridedamas salmo mokestis.
+double Motociklas::apskaiciuotiKaina(int dienos) const
+{
+    return Transportas::apskaiciuotiKaina(dienos) + 5.0 * dienos;
+}

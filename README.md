@@ -1,51 +1,58 @@
 # Transporto priemoniu nuomos sistema (C++ OOP)
 
-Tai mano objektinio programavimo projektas. Kuriu transporto nuomos sistema, kurioje klientai gales perziureti transporta, apskaiciuoti kaina ir atlikti rezervacijas. Administratorius veliau gales tvarkyti transporto priemones ir rezervacijas.
+Tai mano objektinio programavimo kursinis projektas. Klientas gali rasti transporta, apskaiciuoti kaina, rezervuoti ir atlikti testini mokejima. Administratorius valdo transporta, rezervacijas, klientu sarasa ir ataskaitas.
 
-## Kas jau padaryta
+## Paleidimas Windows kompiuteryje
 
-- Sukurtos transporto klases: Transportas, Automobilis, Elektromobilis, Motociklas ir Dviratis.
-- Yra INuomojamas sajasa, paveldimumas, abstrakti klase, polimorfizmas ir kainos skaiciavimas.
-- Sukurta Rezervacija klase ir pradiniai automatizuoti testai.
-- Supabase PostgreSQL projekte sukurta duomenu baze (2026-12-30).
-- Sukurtos keturios lenteles: profiliai, administratoriai, transportas, rezervacijos.
-- Visoms lentelems ijungtas RLS, nustatytos pradines teises.
-- Ideti keturi transporto pavyzdziai.
+1. GitHub repozitorijoje atsidaryti **Actions** ir naujausia sekminga **C++ build and tests** paleidima.
+2. Atsisiusti artefakta `TransportoNuoma-Windows` ir isskleisti visa ZIP aplanka.
+3. Paleisti `TransportoNuomaGUI.exe`. Salia esanciu DLL ir katalogu neistrinti.
+4. Reikalingas internetas. Atskirai Qt, SQLite ar Supabase diegti nereikia.
 
-**Svarbu:** programa dar nera pilnai prijungta prie Supabase. Prisijungimas ir UC1-UC12 dar neuzbaigti. Duomenu baze sukurta, bet autentifikacijos bei rezervaciju rasymo funkcijos dar kuriamos.
-
-## Kaip paleisti
-
-Reikia CMake ir C++17 kompiliatoriaus:
+Jei norima kompiliuoti koda is naujo, reikalingi CMake, C++17 kompiliatorius ir Qt 6 (Widgets, Network):
 
 ```bash
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake -S . -B build -DNUOMA_QT=ON
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-Dabar paleidziama OOP modelio demonstracija. Windows .exe su internetine duomenu baze dar neparuostas.
+Be Qt galima kompiliuoti OOP demonstracine programa ir modelio testus (nepridedant `-DNUOMA_QT=ON`).
 
-## Supabase
+## Kaip naudotis
 
-Projektas: `xzutcqltsyetgtlhwmav`
+- Svecio lange galima filtruoti transporta ir skaiciuoti kaina.
+- Registruojantis reikia vardo, el. pasto, bent 8 simboliu slaptazodzio. Jei Supabase praso, patvirtinti pasta.
+- Prisijunges klientas pasirenka transporta bei datas ir atlieka demonstracini apmokejima.
+- Testiniai mokejimo duomenys: `4242 4242 4242 4242`, `12/30`, `123`. Tikros korteles duomenu vesti negalima. Serveris negauna korteles numerio, galiojimo ar CVC.
+- Rezervacijos rodomos skiltyje Mano rezervacijos. Atsaukti galima tik busima rezervacija.
+- Administratorius mato papildomas skiltis: transporto valdymas, rezervaciju valdymas, klientai, ataskaitos.
 
-API URL: `https://xzutcqltsyetgtlhwmav.supabase.co`
+## Administratoriaus paskyra
 
-- `database/schema.sql` - duomenu bazes struktura ir RLS teises.
-- `database/seed.sql` - transporto pavyzdziai.
-- `.env.example` - reikalingi kliento nustatymai, be slaptu raktu.
+Pirmiausia reikia uzregistruoti ir patvirtinti paskyra. Supabase projekto administratorius SQL Editor lange suteikia teises tik pasirinktai paskyrai:
 
-Neikelti duomenu bazes slaptazodzio ar `service_role` / `secret` rakto i GitHub ir C++ programa.
+```sql
+insert into public.administratoriai(naudotojo_id)
+select id from auth.users where lower(email) = lower('CIA_ADMIN_EL_PASTAS')
+on conflict do nothing;
+```
 
-## Planuojamos funkcijos
+Prisijungti is naujo, kad meniu persikrautu. Klientai negali patys sau suteikti teisiu.
 
-UC1 registracija; UC2 prisijungimas; UC3 transporto perziura; UC4 filtravimas; UC5 kainos skaiciavimas; UC6 rezervavimas; UC7 savo rezervaciju perziura; UC8 atsaukimas; UC9 transporto tvarkymas; UC10 rezervaciju administravimas; UC11 klientu informacija; UC12 ataskaitos.
+## Duomenu baze
 
-## Aplankai
+Projektas: `xzutcqltsyetgtlhwmav`, API URL: `https://xzutcqltsyetgtlhwmav.supabase.co`.
 
-- `include/` - klasiu antrastes.
-- `src/` - C++ kodas.
-- `tests/` - programos testai.
-- `database/` - SQL failai.
-- `docs/` - projekto paaiskinimai.
+- `database/schema.sql`: pradine struktura, `database/seed.sql`: pradinis transportas (naujai DB).
+- `database/migrations/`: papildomos migracijos, vykdomos is eiles. Esamame projekte ju kartoti nereikia.
+- `database/test_integration.sql`: integraciniai testai su RLS ir testiniu mokejimu; testiniai duomenys atsaukiami transakcijos pabaigoje. Vykdyti per SQL Editor kokybes patikrai.
+- `resources/style.qss`: grafinio meniu stilius.
+- `include/`, `src/`: klases ir programos kodas.
+- `tests/`: OOP ir kainodaros testai.
+
+Kodas naudoja tik programai skirta publishable key. Supabase Auth valdo slaptazodzius. Database password ir service_role raktu negalima deti i GitHub ar EXE.
+
+## Kainodara
+
+Automobilis ir elektromobilis: paros kaina x dienos. Motociklas: papildomi 5 EUR per para. Dviratis: nuomojant bent 3 dienas taikoma 20% nuolaida. Serveris tikrina uzimtuma ir perskaiciuoja kaina pries rezervuojant. Apmoketa suma fiksuojama rezervacijos ir testinio mokejimo irasuose. Realus mokejimai nera vykdomi.

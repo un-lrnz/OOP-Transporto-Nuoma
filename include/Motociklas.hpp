@@ -9,4 +9,7 @@ private:
 public:
     Motociklas(int id, std::string marke, std::string modelis, double kainaParai, int kubatura);
     std::string tipas() const override;
+    using Transportas::apskaiciuotiKaina;
+    double apskaiciuotiKaina(int dienos) const override;
+    int kubatura() const { return kubatura_; }
 };

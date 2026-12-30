@@ -1,0 +1,11 @@
+QWidget { background: #f7f7f5; color: #141414; font-size: 14px; }
+QLabel#antraste { background: #f5c400; font-size: 24px; font-weight: bold; padding: 18px; }
+QPushButton { background: #f5c400; color: #141414; font-weight: bold; padding: 9px 14px; border: 1px solid #dcb400; border-radius: 5px; }
+QPushButton:hover { background: #ffda37; }
+QPushButton:disabled { background: #dedede; color: #888; border: 1px solid #ccc; }
+QLineEdit, QComboBox, QDateEdit, QSpinBox, QDoubleSpinBox { background: white; border: 1px solid #bcbcbc; border-radius: 4px; padding: 6px; min-height: 23px; }
+QTabWidget::pane { border: 1px solid #d0d0d0; }
+QTabBar::tab { background: #202020; color: white; padding: 12px 18px; }
+QTabBar::tab:selected { background: #f5c400; color: #111; }
+QTableWidget { background: white; alternate-background-color: #efefed; gridline-color: #e0e0df; selection-background-color: #f5c400; selection-color: #141414; }
+QHeaderView::section { background: #202020; color: white; padding: 9px; border: none; }
