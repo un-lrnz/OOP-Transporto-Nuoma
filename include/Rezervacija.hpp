@@ -1,10 +1,12 @@
 #pragma once
 
 /** @brief Rezervacijos busenos. */
-enum class RezervacijosBusena { Aktyvi, Atsaukta };
+enum class RezervacijosBusena
+{ Aktyvi, Atsaukta };
 
-/** @brief Rezervacijos domeno objektas; patvarus saugojimas bus debesijoje. */
-class Rezervacija {
+/** @brief Cia saugomi rezervacijos duomenys ir jos busena. */
+class Rezervacija
+{
 private:
     int transportoId_;
     int dienos_;
