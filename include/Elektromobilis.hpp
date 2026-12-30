@@ -1,8 +1,9 @@
 #pragma once
 #include "Automobilis.hpp"
 
-/** @brief Daugiapakopis paveldejimas: Transportas -> Automobilis -> Elektromobilis. */
-class Elektromobilis : public Automobilis {
+/** @brief Prie automobilio duomenu pridedama baterijos talpa. */
+class Elektromobilis : public Automobilis
+{
 private:
     int baterijaKwh_;
 public:
