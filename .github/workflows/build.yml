@@ -49,8 +49,20 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist
           Copy-Item build-qt/Release/TransportoNuomaGUI.exe dist/
-          windeployqt --release --compiler-runtime --force dist/TransportoNuomaGUI.exe
+          windeployqt --release --no-compiler-runtime --force dist/TransportoNuomaGUI.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Papildinys reikalingas automatiniam lango testui be ekrano.
+          Copy-Item "$env:QT_ROOT_DIR/plugins/platforms/qoffscreen.dll" dist/platforms/
+          # Pridedamos MSVC bibliotekos, kad nereiketu Visual Studio kitame kompiuteryje.
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $redist = Get-ChildItem "$vs/VC/Redist/MSVC" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          $crt = Get-ChildItem "$($redist.FullName)/x64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          if (-not $crt) { throw "MSVC redist nerastas" }
+          Copy-Item "$($crt.FullName)/*.dll" dist/
+          if (-not (Test-Path dist/platforms/qwindows.dll) -or -not (Test-Path dist/tls/qschannelbackend.dll)) {
+            throw "Truksta Qt Windows arba TLS papildinio"
+          }
       - name: Check packaged app and Supabase REST API
         shell: pwsh
         run: |
