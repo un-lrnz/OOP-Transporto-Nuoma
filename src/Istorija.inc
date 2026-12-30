@@ -82,7 +82,7 @@ void PagrindinisLangas::istorija()
     }
     auto h = eile(turinys);
     QStringList filtrai = {"Visos", "Vykdomos", "Būsimos", "Baigtos", "Atšauktos", "Sustabdytos"};
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < filtrai.size(); i++)
         mygtukas(
             h, filtrai[i],
             [=] {

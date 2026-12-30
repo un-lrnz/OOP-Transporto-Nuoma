@@ -117,6 +117,7 @@ int main(int argc, char **argv)
             w.grab().save(qEnvironmentVariable("NUOMA_SCREEN") + s + ".png");
     };
     auto spausti = [&](QString s, bool palaukti=true) {
+        fprintf(stderr, "Tikrinama: %s\n", qPrintable(s)); fflush(stderr);
         if(palaukti) laukti();
         for (auto p : w.findChildren<QPushButton *>())
             if (p->isVisible() && (p->text() == s || p->accessibleName() == s))
